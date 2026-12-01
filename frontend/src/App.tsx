@@ -1,5 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { blankTodo, loadData, LockedError, saveSteps, saveTodos, unlock, type Data, type Todo } from './api'
+import {
+  blankTodo,
+  dividerTodo,
+  isDivider,
+  loadData,
+  LockedError,
+  saveSteps,
+  saveTodos,
+  unlock,
+  type Data,
+  type Todo,
+} from './api'
 import HabitCard from './components/HabitCard'
 import Lock from './components/Lock'
 import TodoList from './components/TodoList'
@@ -7,8 +18,13 @@ import { habits, START } from './data/habits'
 
 const SAVE_TODOS_MS = 400 // typing in the list saves once it's paused this long
 
-// The list always has a line to type in.
-const withALine = (data: Data): Data => ({ ...data, todos: data.todos.length ? data.todos : [blankTodo()] })
+// The list always has the "today" divider (at the top, if it's never been
+// placed) and a line to type in.
+function withALine(data: Data): Data {
+  let todos = data.todos.some(isDivider) ? data.todos : [dividerTodo(), ...data.todos]
+  if (todos.every(isDivider)) todos = [...todos, blankTodo()]
+  return { ...data, todos }
+}
 
 function App() {
   const today = new Date()
@@ -132,8 +148,10 @@ function App() {
             />
           ))}
           {/* w-0 + min-w-full: the list takes its column's width but never
-              widens it, so the calendars don't move when it appears. */}
-          <div className="w-0 min-w-full sm:col-span-2 xl:col-span-1 xl:col-start-4 xl:row-span-2 xl:row-start-1">
+              widens it, so the calendars don't move when it appears. It also
+              never makes the rows taller: it scrolls inside whatever height
+              the calendars give it (a fixed one when it's below them). */}
+          <div className="relative h-96 w-0 min-w-full sm:col-span-2 xl:col-span-1 xl:col-start-4 xl:row-span-2 xl:row-start-1 xl:h-auto">
             {data && <TodoList todos={data.todos} onChange={setTodos} />}
           </div>
         </div>

@@ -16,6 +16,12 @@ export class LockedError extends Error {}
 
 export const blankTodo = (): Todo => ({ id: crypto.randomUUID(), text: '', done: false })
 
+// The "today" divider is kept in the list as a line of its own, with this id
+// (every other line's is random), so where it sits is saved with the rest.
+const DIVIDER = 'today'
+export const dividerTodo = (): Todo => ({ id: DIVIDER, text: 'today', done: false })
+export const isDivider = (todo: Todo) => todo.id === DIVIDER
+
 async function call(path: string, init: RequestInit = {}) {
   const res = await fetch(`/api${path}`, { ...init, headers: { 'Content-Type': 'application/json' } })
   if (res.status === 401) throw new LockedError()
